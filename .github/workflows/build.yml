@@ -30,6 +30,7 @@ jobs:
           cp scaffold/analysis_options.yaml . || true
           mkdir -p lib
           cp /tmp/main.dart lib/main.dart
+          flutter pub add video_player youtube_explode_dart path_provider
           python3 - << 'PY'
           import pathlib
           p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
