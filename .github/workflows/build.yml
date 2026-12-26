@@ -1,0 +1,51 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Make Android project
+        run: |
+          cp lib/main.dart /tmp/main.dart
+          flutter create --org com.santalibeats --project-name santali_beats --platforms=android scaffold
+          cp -r scaffold/android .
+          cp scaffold/pubspec.yaml .
+          cp scaffold/analysis_options.yaml . || true
+          mkdir -p lib
+          cp /tmp/main.dart lib/main.dart
+          python3 - << 'PY'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          s = s.replace('android:label="santali_beats"', 'android:label="Santali Beats"')
+          if 'android.permission.INTERNET' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          p.write_text(s)
+          PY
+
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: santali-beats-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
