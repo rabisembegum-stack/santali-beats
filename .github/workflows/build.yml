@@ -32,13 +32,17 @@ jobs:
           cp /tmp/main.dart lib/main.dart
           flutter pub add video_player youtube_explode_dart path_provider
           python3 - << 'PY'
-          import pathlib
+          import pathlib, glob
           p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
           s = s.replace('android:label="santali_beats"', 'android:label="Santali Beats"')
           if 'android.permission.INTERNET' not in s:
               s = s.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
           p.write_text(s)
+          for f in glob.glob('android/app/build.gradle*'):
+              t = pathlib.Path(f).read_text()
+              t = t.replace('com.santalibeats.santali_beats', 'com.santalibeats.beats2')
+              pathlib.Path(f).write_text(t)
           PY
 
       - name: Build APK
